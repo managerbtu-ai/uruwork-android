@@ -8,8 +8,9 @@ import { Button, s } from "./ui";
 
 const channel = "vacancies";
 const enabled =
-  Platform.OS === "android" &&
-  Constants.expoConfig?.extra?.androidVacancyAlerts === true;
+  Platform.OS === "ios" ||
+  (Platform.OS === "android" &&
+    Constants.expoConfig?.extra?.androidVacancyAlerts === true);
 
 if (enabled) {
   Notifications.setNotificationHandler({
@@ -52,11 +53,13 @@ export function VacancyNotificationSettings() {
     setMessage("");
     setShowSettings(false);
     try {
-      await Notifications.setNotificationChannelAsync(channel, {
-        name: "Nuevas vacantes",
-        // eslint-disable-next-line import/namespace -- Expo re-exports this enum.
-        importance: Notifications.AndroidImportance.DEFAULT,
-      });
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync(channel, {
+          name: "Nuevas vacantes",
+          // eslint-disable-next-line import/namespace -- Expo re-exports this enum.
+          importance: Notifications.AndroidImportance.DEFAULT,
+        });
+      }
       const current = await Notifications.getPermissionsAsync();
       const permission = current.granted || !current.canAskAgain
         ? current
